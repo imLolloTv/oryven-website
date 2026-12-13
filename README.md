@@ -13,7 +13,9 @@ bun run dev
 bun run build
 ```
 
-## Deploy (Docker / Cloudflare Pages / GitHub Pages)
+## Deploy (Docker / Portainer / GHCR)
+Pre-built multi-arch (`linux/amd64`, `linux/arm64`) Docker image:
 ```bash
-docker compose up -d --build
+docker pull ghcr.io/imlollotv/oryven-website:latest
+docker compose up -d
 ```

@@ -1,5 +1,6 @@
 services:
   website:
+    image: ghcr.io/imlollotv/oryven-website:latest
     build: .
     restart: unless-stopped
     ports:
