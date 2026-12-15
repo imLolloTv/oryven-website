@@ -60,6 +60,7 @@ export const DEMO_MEDIA: DemoMediaItem[] = [
     overview:
       "Mark guida un team di impiegati della Lumon Industries i cui ricordi lavorativi sono stati separati chirurgicamente da quelli personali.",
     posterGradient: "from-sky-900 via-slate-900 to-zinc-950",
+    posterUrl: "https://image.tmdb.org/t/p/w500/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
     releaseDate: "2022-02-18",
     seasons: [
       {
@@ -174,6 +175,7 @@ export const DEMO_MEDIA: DemoMediaItem[] = [
     overview:
       "In un futuro distopico, diecimila persone vivono in un gigantesco silo sotterraneo senza conoscere chi lo abbia costruito.",
     posterGradient: "from-amber-900 via-stone-900 to-zinc-950",
+    posterUrl: "https://image.tmdb.org/t/p/w500/c2OijvbFEXBW1onWWopvwrapper.jpg",
     releaseDate: "2023-05-05",
     seasons: [
       {
@@ -228,6 +230,7 @@ export const DEMO_MEDIA: DemoMediaItem[] = [
     overview:
       "Paul Atreides si unisce a Chani e ai Fremen sul sentiero della vendetta contro i cospiratori che hanno distrutto la sua famiglia.",
     posterGradient: "from-orange-900 via-amber-950 to-zinc-950",
+    posterUrl: "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
     releaseDate: "2024-02-28",
     watchHistory: [
       {
@@ -257,6 +260,7 @@ export const DEMO_MEDIA: DemoMediaItem[] = [
     overview:
       "Un gruppo di esploratori sfrutta un wormhole appena scoperto per superare i limiti del viaggio spaziale umano.",
     posterGradient: "from-indigo-950 via-blue-950 to-zinc-950",
+    posterUrl: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
     releaseDate: "2014-11-05",
     watchHistory: [
       {
@@ -281,6 +285,7 @@ export const DEMO_MEDIA: DemoMediaItem[] = [
     overview:
       "Un nuovo blade runner della LAPD scopre un segreto sepolto da tempo che potrebbe far precipitare la società nel caos.",
     posterGradient: "from-cyan-950 via-slate-900 to-zinc-950",
+    posterUrl: "https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
     releaseDate: "2017-10-04",
     watchHistory: [],
   },
@@ -298,6 +303,7 @@ export const DEMO_MEDIA: DemoMediaItem[] = [
     overview:
       "La storia del fisico J. Robert Oppenheimer e del suo ruolo decisivo nello sviluppo della prima bomba atomica.",
     posterGradient: "from-red-950 via-orange-950 to-zinc-950",
+    posterUrl: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
     releaseDate: "2023-07-19",
     watchHistory: [],
   },

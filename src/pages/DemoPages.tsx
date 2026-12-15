@@ -1,20 +1,31 @@
 import {
   ArrowLeft,
+  ArrowRight,
+  Bookmark,
   Calendar,
   Check,
+  CheckCircle2,
   ChevronDown,
   Clock,
+  Compass,
   Film,
   Flame,
   FolderHeart,
+  Heart,
   LayoutGrid,
+  Library,
   List,
+  MessageSquare,
   Play,
+  PlayCircle,
   Plus,
+  Puzzle,
   Repeat,
+  Search,
   Star,
   Table2,
   Tv,
+  Users,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -28,9 +39,11 @@ import {
 } from "../data/demoData.ts";
 
 function PosterCard({ item, rank }: { item: DemoMediaItem; rank?: number }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const watchedEps =
     item.seasons?.flatMap((s) => s.episodes).filter((e) => e.watched).length ?? 0;
   const totalEps = item.seasons?.flatMap((s) => s.episodes).length ?? 0;
+  const progressPct = totalEps > 0 ? Math.round((watchedEps / totalEps) * 100) : 0;
 
   return (
     <Link
@@ -38,37 +51,70 @@ function PosterCard({ item, rank }: { item: DemoMediaItem; rank?: number }) {
       className="group relative block space-y-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <div
-        className={`relative aspect-[2/3] overflow-hidden rounded-xl border border-white/[0.09] bg-gradient-to-br ${item.posterGradient} p-3 flex flex-col justify-between transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:border-white/[0.2]`}
+        className={`relative aspect-[2/3] overflow-hidden rounded-xl border border-ink/[0.09] bg-gradient-to-br ${item.posterGradient} transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-ink/[0.22] group-hover:shadow-xl`}
       >
-        <div className="flex items-start justify-between">
+        {item.posterUrl && !imgFailed ? (
+          <img
+            src={item.posterUrl}
+            alt={item.title}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full flex-col justify-end p-3">
+            <div className="text-sm font-bold leading-tight text-white">{item.title}</div>
+            <div className="mt-0.5 text-[11px] text-white/60">{item.year}</div>
+          </div>
+        )}
+
+        {/* Subtle gradient scrim for legibility */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
+
+        {/* Top badges */}
+        <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between">
           {rank !== undefined ? (
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-[11px] font-bold text-white ring-1 ring-white/15">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-[11px] font-bold text-white ring-1 ring-white/20 backdrop-blur-xs">
               {rank}
             </span>
           ) : (
-            <span className="rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white/80 uppercase">
+            <span className="rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white/90 uppercase backdrop-blur-xs">
               {item.mediaType === "tv_show" ? "TV" : "Film"}
             </span>
           )}
           {item.rating && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
-              <Star className="h-2.5 w-2.5 fill-amber-400" />
+            <span className="inline-flex items-center gap-0.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-state-amber-soft backdrop-blur-xs">
+              <Star className="h-2.5 w-2.5 fill-state-amber-soft" />
               {item.rating}
             </span>
           )}
         </div>
-        <div>
-          <div className="text-sm font-bold leading-tight text-white">{item.title}</div>
-          <div className="mt-0.5 text-[11px] text-white/60">{item.year}</div>
-        </div>
+
+        {/* TV episode progress bar */}
+        {item.mediaType === "tv_show" && totalEps > 0 && (
+          <div className="absolute inset-x-2.5 bottom-2.5 space-y-1">
+            <div className="flex items-center justify-between text-[10px] font-medium text-white/90 tabular-nums">
+              <span>
+                {watchedEps}/{totalEps} ep
+              </span>
+              <span>{progressPct}%</span>
+            </div>
+            <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
+              <div
+                className="h-full rounded-full bg-accent transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+        )}
       </div>
       <div>
-        <div className="truncate text-sm font-medium text-ink group-hover:text-accent-hover">
+        <div className="truncate text-[13.5px] font-medium text-ink transition-colors group-hover:text-accent-hover">
           {item.title}
         </div>
         <div className="truncate text-xs text-ink-secondary">
           {item.mediaType === "tv_show" && totalEps > 0
-            ? `${watchedEps}/${totalEps} eps`
+            ? `${item.year} · ${watchedEps}/${totalEps} episodi`
             : `${item.year} · ${item.runtimeMinutes}m`}
         </div>
       </div>
@@ -76,9 +122,40 @@ function PosterCard({ item, rank }: { item: DemoMediaItem; rank?: number }) {
   );
 }
 
+function SectionHeader({
+  title,
+  subtitle,
+  actionTo,
+  actionLabel,
+}: {
+  title: string;
+  subtitle?: string;
+  actionTo?: string;
+  actionLabel?: string;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4 border-b border-ink/[0.08] pb-3">
+      <div>
+        <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-xs text-ink-secondary">{subtitle}</p>}
+      </div>
+      {actionTo && actionLabel && (
+        <Link
+          to={actionTo}
+          className="inline-flex min-h-8 shrink-0 items-center gap-1 text-xs font-medium text-ink transition-colors hover:text-accent-hover"
+        >
+          <span>{actionLabel}</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export function DemoHomePage() {
   const { notifyReadOnly } = useDemoToast();
   const [heatMode, setHeatMode] = useState<"chart" | "table">("chart");
+  const [quickQuery, setQuickQuery] = useState("");
   const heatmapDays = useMemo(() => generateDemoHeatmap(), []);
   const weeks = useMemo(() => {
     const out: Array<typeof heatmapDays> = [];
@@ -88,69 +165,148 @@ export function DemoHomePage() {
 
   const inProgress = DEMO_MEDIA.filter((m) => m.status === "in_progress");
   const watchlist = DEMO_MEDIA.filter((m) => m.inWatchlist);
+  const completedCount = DEMO_MEDIA.filter((m) => m.status === "completed").length;
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Buongiorno" : hour < 18 ? "Buon pomeriggio" : "Buonasera";
 
   const cellTone = (c: number) =>
-    c <= 0 ? "bg-white/[0.06]" : c === 1 ? "bg-accent/35" : c <= 2 ? "bg-accent/65" : "bg-accent";
+    c <= 0 ? "bg-ink/[0.06]" : c === 1 ? "bg-accent/35" : c <= 2 ? "bg-accent/65" : "bg-accent";
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Bentornato, Demo</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Il tuo programma attivo, watchlist e attività annuale.
+      {/* Header matching real OverviewPage */}
+      <header className="flex flex-col gap-4 border-b border-ink/[0.08] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            {greeting}, Demo
+          </h1>
+          <p className="text-sm text-ink-secondary">
+            Il tuo programma attivo, prossimi episodi e attività degli ultimi 12 mesi.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => notifyReadOnly("Aggiungi titolo")}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-accent-active px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent"
-        >
-          <Plus className="h-4 w-4" />
-          Aggiungi titolo
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+            <input
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && quickQuery.trim()) {
+                  notifyReadOnly(`Ricerca "${quickQuery.trim()}"`);
+                }
+              }}
+              placeholder="Cerca film o serie…"
+              className="h-9 w-48 rounded-lg border border-ink/[0.1] bg-surface pl-8 pr-3 text-xs text-ink outline-none placeholder:text-ink-muted focus:border-accent sm:w-56"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => notifyReadOnly("Aggiungi titolo")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent-active px-3.5 text-xs font-semibold text-white transition-colors hover:bg-accent"
+          >
+            <Plus className="h-4 w-4" />
+            Aggiungi
+          </button>
+        </div>
       </header>
 
-      {/* Next Up */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">Next Up</h2>
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          {DEMO_UPCOMING.map((u) => (
+      {/* KPI Strip matching real OverviewPage */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: "In libreria", value: String(DEMO_MEDIA.length), icon: Library, tone: "text-accent-hover" },
+          { label: "In corso", value: String(inProgress.length), icon: PlayCircle, tone: "text-state-sky" },
+          { label: "Completati", value: String(completedCount), icon: CheckCircle2, tone: "text-state-emerald" },
+          { label: "Watchlist", value: String(watchlist.length), icon: Bookmark, tone: "text-state-amber-soft" },
+        ].map((kpi) => {
+          const Icon = kpi.icon;
+          return (
             <div
-              key={u.mediaId}
-              className="flex items-center justify-between gap-4 rounded-xl border border-white/[0.09] bg-surface p-4"
+              key={kpi.label}
+              className="rounded-xl border border-ink/[0.08] bg-surface px-4 py-3.5 transition-colors hover:border-ink/[0.14]"
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent-hover">
-                    {u.episodeCode}
-                  </span>
-                  <span className="text-xs text-ink-muted">{u.dateLabel}</span>
-                </div>
-                <Link
-                  to={`/demo/media/${u.mediaId}`}
-                  className="mt-1 block truncate text-sm font-semibold text-ink hover:text-accent-hover"
-                >
-                  {u.title}
-                </Link>
-                <div className="truncate text-xs text-ink-secondary">{u.episodeName}</div>
+              <div className="flex items-center justify-between text-xs text-ink-secondary">
+                <span>{kpi.label}</span>
+                <Icon className={`h-4 w-4 ${kpi.tone}`} />
               </div>
-              <button
-                type="button"
-                onClick={() => notifyReadOnly(`Segna ${u.episodeCode} visto`)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent-active px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent"
-              >
-                <Check className="h-3.5 w-3.5" />
-                Visto
-              </button>
+              <div className="mt-1.5 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                {kpi.value}
+              </div>
             </div>
-          ))}
+          );
+        })}
+      </section>
+
+      {/* Next Up */}
+      <section className="space-y-3.5">
+        <SectionHeader
+          title="Next Up"
+          subtitle="I prossimi episodi pronti da guardare nelle tue serie in corso"
+          actionTo="/demo/calendar"
+          actionLabel="Calendario"
+        />
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {DEMO_UPCOMING.map((u) => {
+            const media = DEMO_MEDIA.find((m) => m.id === u.mediaId);
+            return (
+              <div
+                key={u.mediaId}
+                className="flex items-center justify-between gap-4 rounded-xl border border-ink/[0.09] bg-surface p-3.5 transition-colors hover:border-ink/[0.16]"
+              >
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div
+                    className={`h-14 w-10 shrink-0 overflow-hidden rounded-lg border border-ink/[0.1] bg-gradient-to-br ${
+                      media?.posterGradient ?? "from-slate-800 to-zinc-950"
+                    }`}
+                  >
+                    {media?.posterUrl && (
+                      <img
+                        src={media.posterUrl}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-accent/18 px-2 py-0.5 text-[11px] font-semibold text-accent-hover ring-1 ring-inset ring-accent/25">
+                        {u.episodeCode}
+                      </span>
+                      <span className="text-xs text-ink-muted">{u.dateLabel}</span>
+                    </div>
+                    <Link
+                      to={`/demo/media/${u.mediaId}`}
+                      className="mt-1 block truncate text-sm font-semibold text-ink hover:text-accent-hover"
+                    >
+                      {u.title}
+                    </Link>
+                    <div className="truncate text-xs text-ink-secondary">{u.episodeName}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => notifyReadOnly(`Segna ${u.episodeCode} visto`)}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-accent-active px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Visto
+                </button>
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {/* Continue Watching */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">Continue Watching</h2>
+      <section className="space-y-3.5">
+        <SectionHeader
+          title="Continua a guardare"
+          actionTo="/demo/library"
+          actionLabel="Vedi libreria"
+        />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
           {inProgress.map((item) => (
             <PosterCard key={item.id} item={item} />
@@ -159,8 +315,12 @@ export function DemoHomePage() {
       </section>
 
       {/* From Your Watchlist */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">From Your Watchlist</h2>
+      <section className="space-y-3.5">
+        <SectionHeader
+          title="Dalla tua Watchlist"
+          actionTo="/demo/library"
+          actionLabel="Tutti i titoli"
+        />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
           {watchlist.map((item) => (
             <PosterCard key={item.id} item={item} />
@@ -763,9 +923,291 @@ export function DemoStatisticsPage() {
           ["Ore totali", "218h"],
           ["Voto medio", "8.7 / 10"],
         ].map(([label, val]) => (
-          <div key={label} className="rounded-2xl border border-white/[0.08] bg-surface p-5">
+          <div key={label} className="rounded-2xl border border-ink/[0.08] bg-surface p-5">
             <div className="text-xs text-ink-secondary">{label}</div>
             <div className="mt-1 text-2xl font-bold tabular-nums">{val}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DemoDiscoverPage() {
+  const [query, setQuery] = useState("");
+  const [genre, setGenre] = useState("all");
+  const allGenres = Array.from(new Set(DEMO_MEDIA.flatMap((m) => m.genres)));
+  const filtered = DEMO_MEDIA.filter((m) => {
+    if (genre !== "all" && !m.genres.includes(genre)) return false;
+    if (query.trim() && !m.title.toLowerCase().includes(query.trim().toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/[0.08] pb-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+            <Compass className="h-5 w-5 text-accent" />
+            Esplora
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Scopri film, serie TV e anime popolari tramite TMDB e aggiungi alla tua libreria.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cerca nel catalogo…"
+            className="h-9 rounded-lg border border-ink/[0.1] bg-surface px-3 text-xs text-ink outline-none focus:border-accent"
+          />
+          <select
+            value={genre}
+            onChange={(e) => setGenre(e.target.value)}
+            className="h-9 rounded-lg border border-ink/[0.1] bg-surface px-3 text-xs text-ink outline-none focus:border-accent"
+          >
+            <option value="all">Tutti i generi</option>
+            {allGenres.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+        {filtered.map((item, idx) => (
+          <PosterCard key={item.id} item={item} rank={idx + 1} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DemoHistoryPage() {
+  const allEvents = DEMO_MEDIA.flatMap((m) =>
+    m.watchHistory.map((h) => ({ ...h, media: m })),
+  ).sort((a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime());
+
+  return (
+    <div className="space-y-6">
+      <header className="border-b border-ink/[0.08] pb-4">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+          <Clock className="h-5 w-5 text-accent" />
+          Cronologia
+        </h1>
+        <p className="mt-1 text-sm text-ink-secondary">
+          Registro cronologico completo delle visioni e dei rewatch.
+        </p>
+      </header>
+
+      <div className="space-y-2.5">
+        {allEvents.map((ev) => (
+          <Link
+            key={ev.id}
+            to={`/demo/media/${ev.media.id}`}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/[0.08] bg-surface px-4 py-3 transition-colors hover:border-ink/[0.16]"
+          >
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <span>{ev.media.title}</span>
+                {ev.episodeCode && (
+                  <span className="rounded bg-accent/18 px-1.5 py-0.5 text-[11px] font-semibold text-accent-hover">
+                    {ev.episodeCode}
+                  </span>
+                )}
+                {ev.isRewatch && (
+                  <span className="rounded bg-state-amber/15 px-1.5 py-0.5 text-[10px] font-medium text-state-amber-soft">
+                    Rewatch
+                  </span>
+                )}
+              </div>
+              <div className="text-xs text-ink-secondary">
+                {ev.episodeName ?? ev.notes ?? (ev.media.mediaType === "movie" ? "Film" : "Serie TV")}
+              </div>
+            </div>
+            <span className="text-xs text-ink-muted tabular-nums">
+              {new Date(ev.watchedAt).toLocaleDateString("it-IT", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DemoCommunityPage() {
+  const { notifyReadOnly } = useDemoToast();
+  const posts = [
+    {
+      id: "c1",
+      user: "Lorenzo",
+      handle: "@lollo",
+      mediaId: "tv-severance",
+      mediaTitle: "Severance",
+      rating: 9.5,
+      text: "Regia ipnotica e atmosfera unica. Il finale della prima stagione è tra i migliori degli ultimi anni.",
+      likes: 12,
+      comments: 3,
+      time: "2 ore fa",
+    },
+    {
+      id: "c2",
+      user: "Giulia",
+      handle: "@giulia_m",
+      mediaId: "movie-dune-2",
+      mediaTitle: "Dune: Part Two",
+      rating: 9.5,
+      text: "Sound design e fotografia semplicemente monumentali. Rivisto in 4K HDR ed è ancora più impressionante.",
+      likes: 8,
+      comments: 2,
+      time: "Ieri",
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <header className="border-b border-ink/[0.08] pb-4">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+          <Users className="h-5 w-5 text-accent" />
+          Community locale
+        </h1>
+        <p className="mt-1 text-sm text-ink-secondary">
+          Recensioni, liste collaborative e attività degli utenti della tua istanza self-hosted.
+        </p>
+      </header>
+
+      <div className="space-y-4">
+        {posts.map((post) => (
+          <div
+            key={post.id}
+            className="rounded-2xl border border-ink/[0.08] bg-surface p-5 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent-hover">
+                  {post.user.slice(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-ink">
+                    {post.user}{" "}
+                    <span className="font-normal text-ink-muted">{post.handle}</span>
+                  </div>
+                  <div className="text-[11px] text-ink-muted">{post.time}</div>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-lg bg-state-amber/15 px-2 py-0.5 text-xs font-semibold text-state-amber-soft">
+                <Star className="h-3 w-3 fill-state-amber-soft" />
+                {post.rating}
+              </span>
+            </div>
+            <Link
+              to={`/demo/media/${post.mediaId}`}
+              className="inline-block text-xs font-semibold text-accent-hover hover:underline"
+            >
+              {post.mediaTitle}
+            </Link>
+            <p className="text-sm leading-relaxed text-ink-subtle">{post.text}</p>
+            <div className="flex items-center gap-4 pt-1 text-xs text-ink-muted">
+              <button
+                type="button"
+                onClick={() => notifyReadOnly("Mi piace")}
+                className="inline-flex cursor-pointer items-center gap-1 hover:text-ink"
+              >
+                <Heart className="h-3.5 w-3.5" /> {post.likes}
+              </button>
+              <button
+                type="button"
+                onClick={() => notifyReadOnly("Commenta")}
+                className="inline-flex cursor-pointer items-center gap-1 hover:text-ink"
+              >
+                <MessageSquare className="h-3.5 w-3.5" /> {post.comments}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DemoPluginsPage() {
+  const { notifyReadOnly } = useDemoToast();
+  const plugins = [
+    {
+      id: "jellyfin-scrobbler",
+      name: "Jellyfin Scrobbler (Demo)",
+      version: "1.0.0",
+      status: "Attivo",
+      desc: "Esempio di plugin per sincronizzare automaticamente il progresso di visione dal proprio media server locale.",
+    },
+    {
+      id: "csv-importer",
+      name: "Universal Importer (Demo)",
+      version: "1.0.0",
+      status: "Attivo",
+      desc: "Esempio di plugin per importare librerie, voti e cronologia da export CSV/JSON di piattaforme esterne.",
+    },
+    {
+      id: "webhook-notifier",
+      name: "Webhook & Discord Bridge (Demo)",
+      version: "1.0.0",
+      status: "Attivo",
+      desc: "Esempio di estensione per inviare notifiche personalizzate su Discord, Telegram o n8n al completamento di un titolo.",
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/[0.08] pb-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+            <Puzzle className="h-5 w-5 text-accent" />
+            Plugin &amp; Integrazioni
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Estensioni installate su questa istanza con permessi isolati e sandbox dedicati.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => notifyReadOnly("Installa plugin")}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent-active px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Installa da GitHub / ZIP
+        </button>
+      </header>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {plugins.map((plg) => (
+          <div
+            key={plg.id}
+            className="flex flex-col justify-between rounded-2xl border border-ink/[0.08] bg-surface p-5 space-y-4"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-ink">{plg.name}</span>
+                <span className="rounded-full bg-state-emerald/15 px-2 py-0.5 text-[10px] font-semibold text-state-emerald-soft">
+                  {plg.status}
+                </span>
+              </div>
+              <div className="text-[11px] font-mono text-ink-muted">v{plg.version}</div>
+              <p className="text-xs leading-relaxed text-ink-secondary">{plg.desc}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => notifyReadOnly(`Configura ${plg.name}`)}
+              className="w-full cursor-pointer rounded-lg border border-ink/[0.1] bg-canvas-subtle py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+            >
+              Configura
+            </button>
           </div>
         ))}
       </div>

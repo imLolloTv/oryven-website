@@ -3,9 +3,13 @@ import { DemoShell } from "./components/DemoShell.tsx";
 import {
   DemoCalendarPage,
   DemoCollectionsPage,
+  DemoCommunityPage,
   DemoDetailPage,
+  DemoDiscoverPage,
+  DemoHistoryPage,
   DemoHomePage,
   DemoLibraryPage,
+  DemoPluginsPage,
   DemoStatisticsPage,
 } from "./pages/DemoPages.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
@@ -20,6 +24,14 @@ export function App() {
           element={
             <DemoShell>
               <DemoHomePage />
+            </DemoShell>
+          }
+        />
+        <Route
+          path="/demo/discover"
+          element={
+            <DemoShell>
+              <DemoDiscoverPage />
             </DemoShell>
           }
         />
@@ -48,6 +60,14 @@ export function App() {
           }
         />
         <Route
+          path="/demo/history"
+          element={
+            <DemoShell>
+              <DemoHistoryPage />
+            </DemoShell>
+          }
+        />
+        <Route
           path="/demo/calendar"
           element={
             <DemoShell>
@@ -60,6 +80,22 @@ export function App() {
           element={
             <DemoShell>
               <DemoStatisticsPage />
+            </DemoShell>
+          }
+        />
+        <Route
+          path="/demo/community"
+          element={
+            <DemoShell>
+              <DemoCommunityPage />
+            </DemoShell>
+          }
+        />
+        <Route
+          path="/demo/plugins"
+          element={
+            <DemoShell>
+              <DemoPluginsPage />
             </DemoShell>
           }
         />

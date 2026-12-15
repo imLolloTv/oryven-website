@@ -1,23 +1,120 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #09090b;
-  --color-canvas-subtle: #0e0e11;
-  --color-surface: #121216;
-  --color-surface-elevated: #18181d;
-  --color-surface-hover: #1f1f26;
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Core monochrome neutral dark surfaces (exact match with Oryven app) */
+  --color-canvas: #0e0e10;
+  --color-canvas-subtle: #141417;
+  --color-sidebar: #141417;
+  --color-surface: #18181b;
+  --color-surface-elevated: #222226;
+  --color-surface-hover: #2a2a2f;
+
+  /* Crisp silver & bone ink hierarchy */
   --color-ink: #f4f4f5;
+  --color-ink-subtle: #d4d4d8;
   --color-ink-secondary: #a1a1aa;
-  --color-ink-muted: #71717a;
+  --color-ink-muted: #8e8e98;
+
+  /* Cobalt / Electric Blue primary accent */
   --color-accent: #3b82f6;
   --color-accent-hover: #60a5fa;
   --color-accent-active: #2563eb;
   --color-accent-ink: #ffffff;
+
+  /* Semantic state tones */
+  --color-state-emerald: #34d399;
+  --color-state-emerald-soft: #6ee7b7;
+  --color-state-emerald-pale: #d1fae5;
+  --color-state-amber: #f59e0b;
+  --color-state-amber-soft: #fcd34d;
+  --color-state-crimson: #ef4444;
+  --color-state-crimson-soft: #fca5a5;
+  --color-state-crimson-pale: #fee2e2;
+  --color-state-sky: #60a5fa;
+  --color-state-sky-soft: #93c5fd;
 }
 
-html,
-body {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-family: var(--font-sans);
+  }
+
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: rgba(59, 130, 246, 0.34);
+    color: #ffffff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(244, 244, 245, 0.13);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(96, 165, 250, 0.36);
+  }
+}
+
+@keyframes oryven-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes oryven-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: oryven-page-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-sheet-up {
+  animation: oryven-sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Mobile PWA iOS-style floating dock surface (exact match with Oryven app) */
+.oryven-dock {
+  background-color: rgba(20, 20, 23, 0.88);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(244, 244, 245, 0.13);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(244, 244, 245, 0.08);
+}
+
+.bottom-dock-offset {
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
 }

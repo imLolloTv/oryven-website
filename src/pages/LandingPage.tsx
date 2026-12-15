@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BarChart3,
+  BookOpen,
   Check,
   Copy,
   Film,
@@ -86,6 +87,15 @@ export function LandingPage() {
               {lang.toUpperCase()}
             </button>
             <a
+              href="https://docs-oryven.nloreee.it/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Docs
+            </a>
+            <a
               href="https://github.com/imLolloTv/oryven"
               target="_blank"
               rel="noreferrer"
@@ -137,6 +147,15 @@ export function LandingPage() {
               {isIt ? "Esplora la Demo Interattiva" : "Explore Interactive Demo"}
               <ArrowRight className="h-4 w-4" />
             </Link>
+            <a
+              href="https://docs-oryven.nloreee.it/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-surface-hover"
+            >
+              <BookOpen className="h-4 w-4" />
+              {isIt ? "Documentazione" : "Documentation"}
+            </a>
             <a
               href="https://github.com/imLolloTv/oryven"
               target="_blank"
@@ -270,6 +289,14 @@ export function LandingPage() {
             <Link to="/demo" className="hover:text-ink">
               Demo
             </Link>
+            <a
+              href="https://docs-oryven.nloreee.it/"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-ink"
+            >
+              Docs
+            </a>
             <a
               href="https://github.com/imLolloTv/oryven"
               target="_blank"
