@@ -19,3 +19,7 @@ Pre-built multi-arch (`linux/amd64`, `linux/arm64`) Docker image:
 docker pull ghcr.io/imlollotv/oryven-website:latest
 docker compose up -d
 ```
+
+## AI Disclosure
+
+This project was designed, developed, and documented with the assistance of **Artificial Intelligence (AI)** tools, under human direction, review, and curation. Contributions, audits, and improvements from the community are always welcome!
