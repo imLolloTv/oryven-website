@@ -97,7 +97,7 @@ export function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-ink/[0.09] bg-canvas/92 backdrop-blur-md">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5 text-ink">
-            <img src="/favicon.svg" alt="Oryven" className="h-7 w-7" />
+            <img src="/favicon.svg" alt="Oryven" width={28} height={28} className="h-7 w-7" />
             <span className="text-[15px] font-semibold tracking-tight">Oryven</span>
           </Link>
 
@@ -115,6 +115,7 @@ export function LandingPage() {
               href="https://github.com/imLolloTv/oryven"
               target="_blank"
               rel="noreferrer"
+              aria-label="GitHub"
               className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface hover:text-ink"
             >
               <Github className="h-3.5 w-3.5" />
@@ -139,6 +140,7 @@ export function LandingPage() {
         </div>
       </header>
 
+      <main>
       {/* Asymmetric Cinema-Program Hero */}
       <section className="border-b border-ink/[0.09]">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-10 lg:py-20">
@@ -247,6 +249,9 @@ export function LandingPage() {
                       <img
                         src={activeItem.posterUrl}
                         alt={activeItem.title}
+                        width={500}
+                        height={750}
+                        fetchPriority="high"
                         onError={() =>
                           setBrokenPosters((prev) => ({ ...prev, [activeItem.id]: true }))
                         }
@@ -348,7 +353,7 @@ export function LandingPage() {
                       }`}
                     >
                       <div className="truncate text-xs font-medium">{item.title}</div>
-                      <div className="mt-0.5 font-mono text-[10px] tabular-nums opacity-75">
+                      <div className="mt-0.5 font-mono text-[10px] tabular-nums text-ink-secondary">
                         {item.year}
                       </div>
                     </button>
@@ -599,12 +604,13 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-ink/[0.09] py-8 text-xs text-ink-muted">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <img src="/favicon.svg" alt="" className="h-4 w-4" />
+            <img src="/favicon.svg" alt="" width={16} height={16} className="h-4 w-4" />
             <span className="text-ink-secondary">Oryven</span>
             <span>·</span>
             <span>AGPL-3.0 Core · Apache-2.0 Plugin SDK</span>

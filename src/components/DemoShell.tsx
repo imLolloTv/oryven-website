@@ -376,7 +376,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                   href="https://github.com/imLolloTv/oryven"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-accent-active px-2.5 py-1 font-semibold text-white transition-colors hover:bg-accent"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
                 >
                   <Github className="h-3.5 w-3.5" />
                   Self-Host
