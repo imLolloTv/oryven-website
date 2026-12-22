@@ -175,7 +175,6 @@ export const DEMO_MEDIA: DemoMediaItem[] = [
     overview:
       "In un futuro distopico, diecimila persone vivono in un gigantesco silo sotterraneo senza conoscere chi lo abbia costruito.",
     posterGradient: "from-amber-900 via-stone-900 to-zinc-950",
-    posterUrl: "https://image.tmdb.org/t/p/w500/c2OijvbFEXBW1onWWopvwrapper.jpg",
     releaseDate: "2023-05-05",
     seasons: [
       {

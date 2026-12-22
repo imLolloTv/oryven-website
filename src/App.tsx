@@ -1,18 +1,54 @@
+import { lazy, type ReactNode, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { DemoShell } from "./components/DemoShell.tsx";
-import {
-  DemoCalendarPage,
-  DemoCollectionsPage,
-  DemoCommunityPage,
-  DemoDetailPage,
-  DemoDiscoverPage,
-  DemoHistoryPage,
-  DemoHomePage,
-  DemoLibraryPage,
-  DemoPluginsPage,
-  DemoStatisticsPage,
-} from "./pages/DemoPages.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
+
+const DemoShell = lazy(() =>
+  import("./components/DemoShell.tsx").then((m) => ({ default: m.DemoShell })),
+);
+const DemoHomePage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoHomePage })),
+);
+const DemoDiscoverPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoDiscoverPage })),
+);
+const DemoLibraryPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoLibraryPage })),
+);
+const DemoDetailPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoDetailPage })),
+);
+const DemoCollectionsPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoCollectionsPage })),
+);
+const DemoHistoryPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoHistoryPage })),
+);
+const DemoCalendarPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoCalendarPage })),
+);
+const DemoStatisticsPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoStatisticsPage })),
+);
+const DemoCommunityPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoCommunityPage })),
+);
+const DemoPluginsPage = lazy(() =>
+  import("./pages/DemoPages.tsx").then((m) => ({ default: m.DemoPluginsPage })),
+);
+
+function DemoRoute({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-dvh items-center justify-center bg-canvas text-sm text-ink-secondary">
+          Caricamento demo…
+        </main>
+      }
+    >
+      <DemoShell>{children}</DemoShell>
+    </Suspense>
+  );
+}
 
 export function App() {
   return (
@@ -22,81 +58,81 @@ export function App() {
         <Route
           path="/demo"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoHomePage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/discover"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoDiscoverPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/library"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoLibraryPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/media/:mediaId"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoDetailPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/collections"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoCollectionsPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/history"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoHistoryPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/calendar"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoCalendarPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/statistics"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoStatisticsPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/community"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoCommunityPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route
           path="/demo/plugins"
           element={
-            <DemoShell>
+            <DemoRoute>
               <DemoPluginsPage />
-            </DemoShell>
+            </DemoRoute>
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />

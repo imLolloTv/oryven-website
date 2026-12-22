@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   BarChart3,
   Calendar,
+  ChevronRight,
   ChevronUp,
   Clock,
   Compass,
@@ -58,13 +59,10 @@ const ACCOUNT_NAV: readonly NavItem[] = [
   { to: "/demo/plugins", label: "Plugin", icon: Puzzle },
 ];
 
-const MORE_ITEMS: readonly NavItem[] = [
+const MORE_ARCHIVE_ITEMS: readonly NavItem[] = [
   { to: "/demo/collections", label: "Collezioni", icon: FolderHeart },
   { to: "/demo/history", label: "Cronologia", icon: Clock },
-  { to: "/demo/calendar", label: "Calendario", icon: Calendar },
-  { to: "/demo/statistics", label: "Statistiche", icon: BarChart3 },
   { to: "/demo/community", label: "Community", icon: Users },
-  { to: "/demo/plugins", label: "Plugin", icon: Puzzle },
 ];
 
 function isNavActive(pathname: string, item: NavItem): boolean {
@@ -81,6 +79,16 @@ export function DemoShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  const [mobileHeaderCompact, setMobileHeaderCompact] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setMobileHeaderCompact(window.scrollY > 48);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const notifyReadOnly = (actionLabel?: string) => {
     setToast(
@@ -149,7 +157,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
               }`}
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/[0.12] bg-surface-elevated">
-                <img src="/favicon.svg" alt="" className="h-5 w-5" />
+                <img src="/favicon.svg" alt="" width={20} height={20} className="h-5 w-5" />
               </div>
               {!collapsed && (
                 <span className="text-[15px] font-semibold tracking-tight text-ink">Oryven</span>
@@ -300,7 +308,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                 collapsed ? "mx-auto h-10 w-10 justify-center p-0" : "w-full p-2"
               }`}
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-blue-700 text-xs font-semibold text-white ring-1 ring-ink/[0.14]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/18 text-xs font-semibold text-accent-hover ring-1 ring-accent/35">
                 DU
               </div>
               {!collapsed && (
@@ -320,33 +328,30 @@ export function DemoShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        {/* Mobile & PWA Top Header */}
-        <header className="sticky top-0 z-30 border-b border-ink/[0.08] bg-canvas/90 backdrop-blur-md lg:hidden">
-          <div className="flex h-14 items-center justify-between px-4">
-            <Link to="/demo" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/[0.12] bg-surface-elevated">
-                <img src="/favicon.svg" alt="" className="h-5 w-5" />
-              </div>
-              <span className="text-[15px] font-semibold tracking-tight text-ink">Oryven</span>
-            </Link>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                aria-label="Cerca"
-                onClick={() => setCmdOpen(true)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-secondary hover:bg-ink/[0.07] hover:text-ink"
-              >
-                <Search className="h-5 w-5" />
-              </button>
-              <Link
-                to="/"
-                className="rounded-lg border border-ink/[0.12] bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
-              >
-                Vetrina
-              </Link>
-            </div>
-          </div>
-        </header>
+        {/* Mobile & PWA Scroll-Triggered Floating Context Pill (matches Oryven AppShell) */}
+        <div
+          className="pointer-events-none fixed inset-x-0 top-0 z-30 flex justify-center px-4 lg:hidden"
+          style={{ paddingTop: "max(0.65rem, env(safe-area-inset-top, 0.65rem))" }}
+        >
+          {mobileHeaderCompact && (
+            <button
+              type="button"
+              aria-label="Torna in cima"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="oryven-dock animate-page-enter pointer-events-auto inline-flex h-9 max-w-[min(82vw,300px)] cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 text-xs font-semibold tracking-tight text-ink transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <img src="/favicon.svg" alt="" width={18} height={18} className="h-[18px] w-[18px] shrink-0" />
+              <span className="truncate">
+                {(() => {
+                  if (location.pathname === "/demo") return "Oryven";
+                  const allItems = [...EXPLORE_NAV, ...ACCOUNT_NAV];
+                  const matched = allItems.find((item) => isNavActive(location.pathname, item));
+                  return matched ? matched.label : "Oryven";
+                })()}
+              </span>
+            </button>
+          )}
+        </div>
 
         {/* Main Content Area */}
         <main
@@ -376,7 +381,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                   href="https://github.com/imLolloTv/oryven"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-accent-active px-2.5 py-1 font-semibold text-white transition-colors hover:bg-accent"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
                 >
                   <Github className="h-3.5 w-3.5" />
                   Self-Host
@@ -393,103 +398,235 @@ export function DemoShell({ children }: { children: ReactNode }) {
           </div>
         </main>
 
-        {/* Mobile & PWA Floating iOS-Style Bottom Dock (Exact 4 items like real Oryven) */}
+        {/* Mobile & PWA Modern Floating Split Dock (3 core tabs + detached menu orb) */}
         <nav
           aria-label="Primary mobile navigation"
-          className="bottom-dock-offset pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 lg:hidden"
+          className="bottom-dock-offset pointer-events-none fixed inset-x-0 z-40 flex items-center justify-center gap-2.5 px-4 lg:hidden"
         >
-          <div className="oryven-dock pointer-events-auto grid w-full max-w-[390px] grid-cols-4 items-center gap-1 rounded-[26px] p-1.5">
+          <div className="oryven-dock pointer-events-auto grid max-w-[310px] flex-1 grid-cols-3 items-center gap-1 rounded-full p-1.5">
             <Link
               to="/demo"
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[20px] px-2 py-1.5 text-[11px] font-medium transition-all active:scale-95 ${
+              aria-current={isHomeActive ? "page" : undefined}
+              className={`relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isHomeActive
-                  ? "bg-accent/18 text-accent-hover shadow-[inset_0_0_0_1px_rgba(59,130,246,0.3)]"
+                  ? "bg-accent text-accent-ink shadow-[0_2px_12px_rgba(229,160,13,0.34)]"
                   : "text-ink-secondary hover:text-ink"
               }`}
             >
-              <Home className="h-5 w-5" />
-              <span>Home</span>
+              <Home className="h-[17px] w-[17px] shrink-0" />
+              <span className="truncate">Home</span>
             </Link>
             <Link
               to="/demo/discover"
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[20px] px-2 py-1.5 text-[11px] font-medium transition-all active:scale-95 ${
+              aria-current={isDiscoverActive ? "page" : undefined}
+              className={`relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isDiscoverActive
-                  ? "bg-accent/18 text-accent-hover shadow-[inset_0_0_0_1px_rgba(59,130,246,0.3)]"
+                  ? "bg-accent text-accent-ink shadow-[0_2px_12px_rgba(229,160,13,0.34)]"
                   : "text-ink-secondary hover:text-ink"
               }`}
             >
-              <Compass className="h-5 w-5" />
-              <span>Esplora</span>
+              <Compass className="h-[17px] w-[17px] shrink-0" />
+              <span className="truncate">Esplora</span>
             </Link>
             <Link
               to="/demo/library"
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[20px] px-2 py-1.5 text-[11px] font-medium transition-all active:scale-95 ${
+              aria-current={isLibraryActive ? "page" : undefined}
+              className={`relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isLibraryActive
-                  ? "bg-accent/18 text-accent-hover shadow-[inset_0_0_0_1px_rgba(59,130,246,0.3)]"
+                  ? "bg-accent text-accent-ink shadow-[0_2px_12px_rgba(229,160,13,0.34)]"
                   : "text-ink-secondary hover:text-ink"
               }`}
             >
-              <Library className="h-5 w-5" />
-              <span>Libreria</span>
+              <Library className="h-[17px] w-[17px] shrink-0" />
+              <span className="truncate">Libreria</span>
             </Link>
-            <button
-              type="button"
-              onClick={() => setMoreSheetOpen((p) => !p)}
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[20px] px-2 py-1.5 text-[11px] font-medium transition-all active:scale-95 ${
-                moreSheetOpen || isMoreRouteActive
-                  ? "bg-accent/18 text-accent-hover shadow-[inset_0_0_0_1px_rgba(59,130,246,0.3)]"
-                  : "text-ink-secondary hover:text-ink"
-              }`}
-            >
-              <LayoutGrid className="h-5 w-5" />
-              <span>Altro</span>
-            </button>
           </div>
+
+          <button
+            type="button"
+            aria-label="Altre sezioni"
+            aria-expanded={moreSheetOpen}
+            aria-haspopup="dialog"
+            onClick={() => setMoreSheetOpen((p) => !p)}
+            className={`oryven-dock pointer-events-auto relative flex h-[56px] w-[56px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              moreSheetOpen || isMoreRouteActive
+                ? "border-accent/50 text-accent"
+                : "text-ink-secondary hover:text-ink"
+            }`}
+          >
+            {moreSheetOpen ? <X className="h-5 w-5" /> : <LayoutGrid className="h-5 w-5" />}
+          </button>
         </nav>
 
-        {/* Mobile More Bottom Sheet */}
+        {/* Mobile Bottom Sheet — Asymmetric Command & Bento Sheet (matches Oryven AppShell) */}
         {moreSheetOpen && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center lg:hidden">
+          <dialog
+            open
+            aria-modal="true"
+            aria-label="Altre sezioni"
+            className="fixed inset-0 z-50 m-0 flex h-full w-full max-w-none items-end justify-center border-0 bg-transparent p-0 text-inherit lg:hidden"
+          >
             <button
               type="button"
+              tabIndex={-1}
               aria-label="Chiudi menu"
               onClick={() => setMoreSheetOpen(false)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/75 backdrop-blur-[3px]"
             />
-            <div className="animate-sheet-up relative z-10 w-full max-w-md rounded-t-3xl border-t border-ink/[0.12] bg-surface p-5 pb-8 shadow-2xl">
-              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-ink/20" />
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-ink">Altre sezioni</h2>
+            <div className="oryven-glass-panel animate-sheet-up relative z-10 max-h-[86dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[28px] border-b-0 px-4 pt-3 pb-7">
+              <div className="mx-auto mb-3.5 h-1 w-9 rounded-full bg-ink/[0.18]" aria-hidden="true" />
+
+              {/* Top Bar: Demo Profile Pill + Quick Search */}
+              <div className="mb-4 flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setMoreSheetOpen(false)}
-                  className="rounded-lg p-1.5 text-ink-muted hover:bg-ink/[0.06] hover:text-ink"
+                  onClick={() => {
+                    setMoreSheetOpen(false);
+                    notifyReadOnly("Profilo");
+                  }}
+                  className="group flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-full border border-ink/[0.08] bg-surface/80 py-1.5 pr-3 pl-1.5 text-left transition-colors hover:border-ink/[0.18]"
                 >
-                  <X className="h-4 w-4" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/18 text-xs font-semibold text-accent-hover ring-1 ring-accent/35">
+                    DU
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-semibold text-ink">Demo User</div>
+                    <div className="truncate text-[10px] text-ink-muted">@demo · Read-only</div>
+                  </div>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" />
+                </button>
+
+                <button
+                  type="button"
+                  aria-label="Cerca"
+                  onClick={() => {
+                    setMoreSheetOpen(false);
+                    setCmdOpen(true);
+                  }}
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink/[0.09] bg-surface text-ink-secondary transition-colors hover:border-ink/[0.2] hover:text-ink"
+                >
+                  <Search className="h-4 w-4" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {MORE_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const active = isNavActive(location.pathname, item);
-                  return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-xs font-medium ${
-                        active
-                          ? "border-accent/30 bg-accent/16 text-accent-hover"
-                          : "border-ink/[0.08] bg-canvas-subtle text-ink-secondary hover:text-ink"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {item.label}
-                    </Link>
-                  );
-                })}
+
+              {/* Asymmetric Bento Grid: 2 Featured Tiles + 3 Balanced Archive Tiles */}
+              <div className="space-y-2">
+                <div className="grid grid-cols-12 gap-2">
+                  <Link
+                    to="/demo/statistics"
+                    onClick={() => setMoreSheetOpen(false)}
+                    aria-current={location.pathname.startsWith("/demo/statistics") ? "page" : undefined}
+                    className={`col-span-7 flex min-h-[92px] flex-col justify-between rounded-2xl border p-3.5 transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] ${
+                      location.pathname.startsWith("/demo/statistics")
+                        ? "border-accent/45 bg-accent/14 text-ink"
+                        : "border-ink/[0.09] bg-surface-elevated/90 text-ink hover:border-ink/[0.18]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                        <BarChart3 className="h-4 w-4" />
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-ink-muted" />
+                    </div>
+                    <div className="mt-2.5">
+                      <div className="text-sm font-semibold text-ink">Statistiche</div>
+                      <div className="mt-0.5 text-[11px] text-ink-secondary">
+                        Ore, streak e obiettivi
+                      </div>
+                    </div>
+                  </Link>
+
+                  <Link
+                    to="/demo/calendar"
+                    onClick={() => setMoreSheetOpen(false)}
+                    aria-current={location.pathname.startsWith("/demo/calendar") ? "page" : undefined}
+                    className={`col-span-5 flex min-h-[92px] flex-col justify-between rounded-2xl border p-3.5 transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] ${
+                      location.pathname.startsWith("/demo/calendar")
+                        ? "border-accent/45 bg-accent/14 text-ink"
+                        : "border-ink/[0.09] bg-surface text-ink hover:border-ink/[0.18]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-ink/[0.07] text-ink-subtle">
+                        <Calendar className="h-4 w-4" />
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-ink-muted" />
+                    </div>
+                    <div className="mt-2.5">
+                      <div className="text-sm font-semibold text-ink">Calendario</div>
+                      <div className="mt-0.5 text-[11px] text-ink-secondary">Prossime uscite</div>
+                    </div>
+                  </Link>
+                </div>
+
+                {/* Balanced 3-Column Archive Row */}
+                <div className="grid grid-cols-3 gap-2">
+                  {MORE_ARCHIVE_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const active = isNavActive(location.pathname, item);
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setMoreSheetOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-[70px] min-w-0 flex-col justify-between rounded-2xl border p-2.5 transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] min-[380px]:p-3 ${
+                          active
+                            ? "border-accent/45 bg-accent/14 text-accent-hover"
+                            : "border-ink/[0.08] bg-surface text-ink-subtle hover:border-ink/[0.16] hover:bg-surface-hover"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-[18px] w-[18px] shrink-0 ${
+                            active ? "text-accent" : "text-ink-secondary"
+                          }`}
+                        />
+                        <span className="mt-2 truncate text-[11px] font-semibold text-ink min-[380px]:text-xs">
+                          {item.label}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Bottom Segmented Utility Dock */}
+              <div className="mt-4 flex items-stretch gap-1 rounded-2xl border border-ink/[0.08] bg-canvas-subtle/90 p-1.5">
+                <Link
+                  to="/demo/plugins"
+                  onClick={() => setMoreSheetOpen(false)}
+                  aria-current={location.pathname.startsWith("/demo/plugins") ? "page" : undefined}
+                  className={`flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium transition-colors sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs ${
+                    location.pathname.startsWith("/demo/plugins")
+                      ? "bg-accent/15 text-accent-hover"
+                      : "text-ink-secondary hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  <Puzzle className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
+                  <span className="max-w-full truncate">Plugin</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreSheetOpen(false);
+                    notifyReadOnly("Impostazioni");
+                  }}
+                  className="flex min-h-[48px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:bg-surface hover:text-ink sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs"
+                >
+                  <Settings className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
+                  <span className="max-w-full truncate">Impostazioni</span>
+                </button>
+                <Link
+                  to="/"
+                  onClick={() => setMoreSheetOpen(false)}
+                  className="flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium text-accent-hover transition-colors hover:bg-accent/10 sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs"
+                >
+                  <ArrowLeft className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
+                  <span className="max-w-full truncate">Vetrina</span>
+                </Link>
               </div>
             </div>
-          </div>
+          </dialog>
         )}
 
         {/* Command Palette (Ctrl+K) */}
